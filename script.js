@@ -4,8 +4,7 @@ const ctx = canvas.getContext('2d');
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
 
-const G = 6.67430e-1
-const meter = canvas.width / 1000;
+const G = 6.67430e-3;
 
 class Body {
     static bodies = [];
@@ -49,21 +48,41 @@ class Body {
     }
 }
 
-const body1 = new Body(10, 50, 10, 'red', { x: 0.3, y: 0 }, { x: 0, y: 0}, 10);
-const body2 = new Body(100, 100, 10, 'blue', { x: 0, y: 0 }, { x: 0, y: 0}, 10);
+const body1 = new Body(50, 100, 10, 'red', { x: 0.1, y: 0 }, { x: 0, y: 0}, 100);
+const body2 = new Body(100, 50, 10, 'blue', { x: 0.01, y: 0 }, { x: 0, y: 0}, 1000);
 
 function updateBodies(timeStep) {
+    const halfStep = timeStep / 2;
+
     const accelerations = Body.bodies.map((body) => {
         const netForce = body.calculateNetForce();
         return { x: netForce.x / body.mass, y: netForce.y / body.mass };
     });
 
     Body.bodies.forEach((body, i) => {
-        body.acceleration = accelerations[i];
-        body.velocity.x += body.acceleration.x * timeStep;
-        body.velocity.y += body.acceleration.y * timeStep;
-        body.x += body.velocity.x * timeStep;
-        body.y += body.velocity.y * timeStep;
+        const acceleration = accelerations[i];
+
+        body.x += body.velocity.x * timeStep + 0.5 * acceleration.x * timeStep * timeStep;
+        body.y += body.velocity.y * timeStep + 0.5 * acceleration.y * timeStep * timeStep;
+
+        body.velocity.x += acceleration.x * halfStep;
+        body.velocity.y += acceleration.y * halfStep;
+
+        body.acceleration = acceleration;
+    });
+
+    const nextAccelerations = Body.bodies.map((body) => {
+        const netForce = body.calculateNetForce();
+        return { x: netForce.x / body.mass, y: netForce.y / body.mass };
+    });
+    
+    Body.bodies.forEach((body, i) => {
+        const nextAcceleration = nextAccelerations[i];
+        
+        body.velocity.x += nextAcceleration.x * halfStep;
+        body.velocity.y += nextAcceleration.y * halfStep;
+        
+        body.acceleration = nextAcceleration;
     });
 }
 
@@ -77,18 +96,15 @@ function drawBodies() {
     }
 }
 
-let frames = 0;
+msPrev = window.performance.now();
+
 function animate() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    updateBodies(1);
+    msNow = window.performance.now();
+    updateBodies(10);
     drawBodies();
+    msPrev = msNow;
     requestAnimationFrame(animate);
-    frames++;
 }
-
-setInterval(() => {
-    console.log(`Frames: ${frames}`);
-    frames = 0;
-}, 1000);
 
 requestAnimationFrame(animate);
