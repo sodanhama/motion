@@ -1,8 +1,19 @@
 const canvas = document.getElementById('canvas');
+const overlay = document.getElementById('overlay');
+const overlayCtx = overlay.getContext('2d');
 const ctx = canvas.getContext('2d');
 
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
+
+overlay.width = window.innerWidth;
+overlay.height = window.innerHeight;
+let focused = null;
+
+overlayCtx.translate(overlay.width / 2, overlay.height / 2);
+
+ctx.translate(canvas.width / 2, canvas.height / 2);
+ctx.scale(1, -1);
 
 const G = 6.67430e-11;
 
@@ -64,8 +75,8 @@ class Body {
     }
 }
 
-const body1 = new Body(canvas.width / 2, canvas.height / 2, 10, 'red', { x: 0.1, y: 0 }, { x: 0, y: 0}, 5e12);
-const body2 = new Body(canvas.width / 2, canvas.height / 2 + 100, 10, 'blue', { x: 0.01, y: 0 }, { x: 0, y: 0}, 5e10);
+const body1 = new Body(0, 0, 10, 'red', { x: 0, y: 0 }, { x: 0, y: 0}, 5e10);
+const body2 = new Body(0, 100, 10, 'blue', { x: 0, y: 0 }, { x: 0, y: 0}, 5e11);
 
 function updateBodies(timeStep) {
     const halfStep = timeStep / 2;
@@ -129,15 +140,39 @@ function drawBodies() {
     }
 }
 
-msPrev = window.performance.now();
-
 function animate() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    msNow = window.performance.now();
+    ctx.clearRect(-canvas.width / 2, -canvas.height / 2, canvas.width, canvas.height);
     updateBodies(1);
     drawBodies();
-    msPrev = msNow;
+    if (focused) {
+        focusOverlay(focused);
+    }
     requestAnimationFrame(animate);
 }
 
 requestAnimationFrame(animate);
+
+canvas.addEventListener('click', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left) - canvas.width / 2;
+    const y = -((event.clientY - rect.top) - canvas.height / 2);    
+    for (let i = 0; i < Body.bodies.length; i++) {
+        const body = Body.bodies[i];
+        const bodyX = body.x;
+        const bodyY = body.y;
+        const distance = Math.sqrt((x - bodyX) ** 2 + (y - bodyY) ** 2);
+        
+        if (distance <= body.radius) {
+            focused = body;
+            focusOverlay(body);
+            break;
+        }
+    }
+})
+
+function focusOverlay(body) {
+    overlayCtx.clearRect(-canvas.width / 2, -canvas.height / 2, canvas.width, canvas.height);
+    overlayCtx.font = '20px Arial';
+    overlayCtx.fillStyle = 'black';
+    overlayCtx.fillText(`${body.mass}kg, ${body.radius*1000}m, ${body.velocity.x.toFixed(2)}m/s, ${body.velocity.y.toFixed(2)}m/s`, canvas.width / 2 - 500, -canvas.height / 2 + 30);
+}
