@@ -16,6 +16,9 @@ ctx.translate(canvas.width / 2, canvas.height / 2);
 ctx.scale(1, -1);
 
 const G = 6.67430e-11;
+const pixelScale = 1000;
+
+let simulationTimeStep = 100;
 
 class Body {
     static bodies = [];
@@ -75,8 +78,8 @@ class Body {
     }
 }
 
-const body1 = new Body(0, 0, 10, 'red', { x: 0, y: 0 }, { x: 0, y: 0}, 5e10);
-const body2 = new Body(0, 100, 10, 'blue', { x: 0, y: 0 }, { x: 0, y: 0}, 5e11);
+const body1 = new Body(-100000, 0, 10000, 'red', { x: 0, y: 0 }, { x: 0, y: 0}, 5e16);
+const body2 = new Body(0, 7000, 10000, 'blue', { x: 0, y: 0 }, { x: 0, y: 0}, 5e16);
 
 function updateBodies(timeStep) {
     const halfStep = timeStep / 2;
@@ -133,7 +136,7 @@ function updateBodies(timeStep) {
 function drawBodies() {
     for (let i = 0; i < Body.bodies.length; i++) {
         ctx.beginPath();
-        ctx.arc(Body.bodies[i].x, Body.bodies[i].y, Body.bodies[i].radius, 0, Math.PI * 2);
+        ctx.arc(Body.bodies[i].x / pixelScale, Body.bodies[i].y / pixelScale, Body.bodies[i].radius / pixelScale, 0, Math.PI * 2);
         ctx.fillStyle = Body.bodies[i].color;
         ctx.fill();
         ctx.closePath();
@@ -142,7 +145,7 @@ function drawBodies() {
 
 function animate() {
     ctx.clearRect(-canvas.width / 2, -canvas.height / 2, canvas.width, canvas.height);
-    updateBodies(1);
+    updateBodies(simulationTimeStep);
     drawBodies();
     if (focused) {
         focusOverlay(focused);
@@ -158,11 +161,11 @@ canvas.addEventListener('click', (event) => {
     const y = -((event.clientY - rect.top) - canvas.height / 2);    
     for (let i = 0; i < Body.bodies.length; i++) {
         const body = Body.bodies[i];
-        const bodyX = body.x;
-        const bodyY = body.y;
+        const bodyX = body.x / pixelScale;
+        const bodyY = body.y / pixelScale;
         const distance = Math.sqrt((x - bodyX) ** 2 + (y - bodyY) ** 2);
         
-        if (distance <= body.radius) {
+        if (distance <= body.radius / pixelScale) {
             focused = body;
             focusOverlay(body);
             break;
@@ -173,6 +176,6 @@ canvas.addEventListener('click', (event) => {
 function focusOverlay(body) {
     overlayCtx.clearRect(-canvas.width / 2, -canvas.height / 2, canvas.width, canvas.height);
     overlayCtx.font = '20px Arial';
-    overlayCtx.fillStyle = 'black';
-    overlayCtx.fillText(`${body.mass}kg, ${body.radius*1000}m, ${body.velocity.x.toFixed(2)}m/s, ${body.velocity.y.toFixed(2)}m/s`, canvas.width / 2 - 500, -canvas.height / 2 + 30);
+    overlayCtx.fillStyle = 'white';
+    overlayCtx.fillText(`1 pixel = 1000m`, -canvas.width / 2 + 20, -canvas.height / 2 + 40);
 }
