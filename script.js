@@ -10,15 +10,24 @@ overlay.width = window.innerWidth;
 overlay.height = window.innerHeight;
 let focused = null;
 
-overlayCtx.translate(overlay.width / 2, overlay.height / 2);
-
 ctx.translate(canvas.width / 2, canvas.height / 2);
 ctx.scale(1, -1);
 
 const G = 6.67430e-11;
 const pixelScale = 1000;
 
-let simulationTimeStep = 100;
+let simulationTimeStep = 0;
+
+const control = document.getElementById('control');
+const controlButton = document.getElementById('controlButton');
+
+const addBodyButton = document.getElementById('addBodyButton');
+
+controlButton.addEventListener('click', () => {
+   simulationTimeStep = 1000;
+   control.style.setProperty('display', 'none');
+});
+
 
 class Vector {
     constructor(x, y) {
@@ -144,8 +153,20 @@ class Body {
     }
 }
 
-const body1 = new Body(-100000, 0, 10000, 'red', { x: 0, y: 0 }, { x: 0, y: 0}, 5e16);
-const body2 = new Body(0, 7000, 10000, 'blue', { x: 0, y: 0 }, { x: 0, y: 0}, 5e16);
+new Body(-100000, 0, 10000, 'white', { x: 0, y: 0 }, { x: 0, y: 0}, 5e16);
+new Body(0, 7000, 10000, 'gray', { x: 0, y: 0 }, { x: 0, y: 0}, 6e16);
+
+addBodyButton.addEventListener('click', () => {
+    const x = Math.random() * 200000 - 100000;
+    const y = Math.random() * 200000 - 100000;
+    const radius = Math.random() * 5000 + 5000;
+    const color = `hsl(${Math.random() * 360}, 100%, 50%)`;
+    const velocity = { x: 0, y: 0 };
+    const acceleration = { x: 0, y: 0 };
+    const mass = Math.random() * 1e16 + 1e16;
+
+    new Body(x, y, radius, color, velocity, acceleration, mass);
+});
 
 function updateBodies(timeStep) {
     const halfStep = timeStep / 2;
@@ -236,8 +257,10 @@ canvas.addEventListener('click', (event) => {
 })
 
 function focusOverlay(body) {
-    overlayCtx.clearRect(-canvas.width / 2, -canvas.height / 2, canvas.width, canvas.height);
+    overlayCtx.clearRect(0, 0, overlay.width, overlay.height);
     overlayCtx.font = '20px Arial';
-    overlayCtx.fillStyle = 'white';
-    overlayCtx.fillText(`1 pixel = 1000m`, -canvas.width / 2 + 20, -canvas.height / 2 + 40);
+    overlayCtx.fillStyle = body.color;
+    overlayCtx.fillText(`Mass: ${body.mass.toExponential(2)} kg; Radius: ${body.radius.toExponential(2)} m`, canvas.width / 32, canvas.height / 18);
+    overlayCtx.fillText(`Velocity: (${body.velocity.x.toExponential(2)}, ${body.velocity.y.toExponential(2)}) m/s; Acceleration: (${body.acceleration.x.toExponential(2)}, ${body.acceleration.y.toExponential(2)}) m/s²;`, canvas.width / 32, canvas.height / 18 + 30);
+    overlayCtx.fillText(`Position: (${body.x.toExponential(2)}, ${body.y.toExponential(2)}) m`, canvas.width / 32, canvas.height / 18 + 60);
 }
