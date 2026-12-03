@@ -20,6 +20,38 @@ const pixelScale = 1000;
 
 let simulationTimeStep = 100;
 
+class Vector {
+    constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.magnitude = Math.sqrt(x * x + y * y);
+    }
+
+    add(vector) {
+        return new Vector(this.x + vector.x, this.y + vector.y);
+    }
+
+    subtract(vector) {
+        return new Vector(this.x - vector.x, this.y - vector.y);
+    }
+
+    multiply(scalar) {
+        return new Vector(this.x * scalar, this.y * scalar);
+    }
+
+    divide(scalar) {
+        return new Vector(this.x / scalar, this.y / scalar);
+    }
+
+    cross(vector) {
+        return this.x * vector.y - this.y * vector.x;
+    }
+
+    dot(vector) {
+        return this.x * vector.x + this.y * vector.y;
+    }
+}
+
 class Body {
     static bodies = [];
 
@@ -60,20 +92,54 @@ class Body {
     }
 
     collideWith(otherBody) {
-        let u1 = { x: this.velocity.x, y: this.velocity.y };
-        let u2 = { x: otherBody.velocity.x, y: otherBody.velocity.y };
+        const dx = otherBody.x - this.x;
+        const dy = otherBody.y - this.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        if (distance === 0) return;
+
+        const nx = dx / distance;
+        const ny = dy / distance;
+
+        const minDistance = this.radius + otherBody.radius;
+        const overlap = minDistance - distance;
+
+        if (overlap > 0) {
+            const totalMass = this.mass + otherBody.mass;
+            const shareA = otherBody.mass / totalMass;
+            const shareB = this.mass / totalMass;
+
+            this.x -= nx * overlap * shareA;
+            this.y -= ny * overlap * shareA;
+            otherBody.x += nx * overlap * shareB;
+            otherBody.y += ny * overlap * shareB;
+        }
+
+        const u1 = this.velocity;
+        const u2 = otherBody.velocity;
+
+        const u1n = u1.x * nx + u1.y * ny;
+        const u2n = u2.x * nx + u2.y * ny;
+
+        const relativeVelocity = u1n - u2n;
+        if (relativeVelocity <= 0) return;
 
         const m1 = this.mass;
         const m2 = otherBody.mass;
+        
+        const v1n = (u1n * (m1 - m2) + 2 * m2 * u2n) / (m1 + m2);
+        const v2n = (u2n * (m2 - m1) + 2 * m1 * u1n) / (m1 + m2);
+
+        const deltaV1n = v1n - u1n;
+        const deltaV2n = v2n - u2n;
 
         this.velocity = {
-            x: (u1.x * (m1 - m2) + 2 * m2 * u2.x) / (m1 + m2),
-            y: (u1.y * (m1 - m2) + 2 * m2 * u2.y) / (m1 + m2)
+            x: u1.x + deltaV1n * nx,
+            y: u1.y + deltaV1n * ny
         };
 
         otherBody.velocity = {
-            x: (u2.x * (m2 - m1) + 2 * m1 * u1.x) / (m1 + m2),
-            y: (u2.y * (m2 - m1) + 2 * m1 * u1.y) / (m1 + m2)
+            x: u2.x + deltaV2n * nx,
+            y: u2.y + deltaV2n * ny
         };
     }
 }
@@ -89,23 +155,6 @@ function updateBodies(timeStep) {
         return { x: netForce.x / body.mass, y: netForce.y / body.mass };
     });
 
-    const collisions = [];
-
-    for (let i = 0; i < Body.bodies.length; i++) {
-        for (let j = i + 1; j < Body.bodies.length; j++) {
-            const bodyA = Body.bodies[i];
-            const bodyB = Body.bodies[j];
-            const distance = Math.sqrt((bodyB.x - bodyA.x) ** 2 + (bodyB.y - bodyA.y) ** 2);
-            if (distance < bodyA.radius + bodyB.radius) {
-                collisions.push([bodyA, bodyB]);
-            }
-        }
-    }
-
-    collisions.forEach(([bodyA, bodyB]) => {
-        bodyA.collideWith(bodyB);
-    });
-
     Body.bodies.forEach((body, i) => {
         const acceleration = accelerations[i];
 
@@ -117,6 +166,19 @@ function updateBodies(timeStep) {
 
         body.acceleration = acceleration;
     });
+
+    for (let i = 0; i < Body.bodies.length; i++) {
+        for (let j = i + 1; j < Body.bodies.length; j++) {
+            const bodyA = Body.bodies[i];
+            const bodyB = Body.bodies[j];
+            const dx = bodyB.x - bodyA.x;
+            const dy = bodyB.y - bodyA.y;
+            const distance = Math.sqrt(dx ** 2 + dy ** 2);
+            if (distance < bodyA.radius + bodyB.radius) {
+                bodyA.collideWith(bodyB);
+            }
+        }
+    }
 
     const nextAccelerations = Body.bodies.map((body) => {
         const netForce = body.calculateNetForce();
