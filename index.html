@@ -10,12 +10,14 @@
     <canvas id="canvas"></canvas>
     <canvas id="overlay"></canvas>
     <div id="control">
-        <button id="controlButton">Start</button>
+        <div>
+        <button id="controlButton">START</button>
+        <p>1 px = <input type="number" id="pixelScale" value="1000" min="0"> m</p>
+        <p>1 viewport second = <input type="number" id="timeStep" value="100" min="0"> simulation seconds</p>
+        <br>
         <h3>Add bodies</h3>
-        <p>1 px = 1000 m</p>
-        <p>1 viewport second = 1000 simulation seconds</p>
         <label for="x">X:</label>
-        <input type="number" id="x" name="x" value="0"> px;
+        <input type="number" id="x" name="x" value="0"> px<br>
         <label for="y">Y:</label>
         <input type="number" id="y" name="y" value="0"> px<br>
         <label for="mass">Mass:</label>
@@ -25,9 +27,12 @@
         <label for="color">Color:</label>
         <input type="color" id="color" name="color" value="#fff"><br><br>
         <button id="addBodyButton">Add Body</button>
+        </div>
+        <div>
         <h4>Bodies</h4>
         <ul id="bodyList"></ul>
         <br>
+        </div>
     </div>
     <script src="./script.js"></script>
 </body>

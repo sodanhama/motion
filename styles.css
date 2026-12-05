@@ -15,7 +15,7 @@ body {
     top: 0;
     left: 0;
     z-index: 1;
-    background-color: #323337;
+    background-color: #353A47;
     display: none;
 }
 
@@ -40,6 +40,9 @@ body {
     background-color: #171D1C;
     font-size: 2rem;
     overflow-y: auto;
+    text-align: left;
+    display: flex;
+    gap: 2rem;
 }
 
 
@@ -47,9 +50,38 @@ button {
     background: none;
     border: none;
     color: #fff;
-    border: 2px solid #000000;
+    border: 2px solid #999999;
     border-radius: 5px;
     background-color: rgba(0, 0, 0, 0.5);
     font-family: 'Jersey 25', sans-serif;
     font-size: 2rem;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: rgba(255, 255, 255, 0.25);
+}
+
+button:active {
+    background-color: rgba(255, 255, 255, 0.4);
+}
+
+button:disabled {
+    background-color: rgba(217, 42, 42, 0.1);
+    border-color: #555555;
+    cursor: not-allowed;
+}
+
+input {
+    background-color: rgba(255, 255, 255, 0.9);
+    border: 0.1rem solid #999999;
+    margin: 0.5rem;
+    padding: 0.5rem;
+    border-radius: 5px;
+    vertical-align: middle;
+    font-size: 1rem;
+}
+
+input:out-of-range {
+    border-color: red;
 }

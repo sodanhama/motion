@@ -20,7 +20,20 @@ let simulationTimeStep = 0;
 
 const control = document.getElementById('control');
 const controlButton = document.getElementById('controlButton');
-const bodyForm = document.getElementById('bodyForm');
+
+const xInput = document.getElementById('x');
+const yInput = document.getElementById('y');
+const radiusInput = document.getElementById('radius');
+const colorInput = document.getElementById('color');
+const massInput = document.getElementById('mass');
+const timeStepInput = document.getElementById('timeStep');
+const pixelScaleInput = document.getElementById('pixelScale');
+
+xInput.max = canvas.width / 2;
+yInput.max = canvas.height / 2;
+xInput.min = -canvas.width / 2;
+yInput.min = -canvas.height / 2;
+
 const bodyList = document.getElementById('bodyList');
 
 const addBodyButton = document.getElementById('addBodyButton');
@@ -168,7 +181,32 @@ addBodyButton.addEventListener('click', () => {
     new Body(x, y, radius, color, velocity, acceleration, mass);
 
     bodyList.innerHTML += `<li style="color: ${color};">Body at (${x / pixelScale}, ${y / pixelScale}) with radius ${radius / pixelScale} and mass ${mass.toExponential(2)}</li>`;
+});
 
+xInput.addEventListener('input', () => {
+    if (xInput.value < xInput.min || xInput.value > xInput.max) {
+        addBodyButton.disabled = true;
+    }
+    else {
+        addBodyButton.disabled = false;
+    }
+});
+
+timeStepInput.addEventListener('change', () => {
+    simulationTimeStep = parseFloat(timeStepInput.value);
+});
+
+pixelScaleInput.addEventListener('change', () => {
+    const newPixelScale = parseFloat(pixelScaleInput.value);
+    if (newPixelScale > 0) {
+        const scaleRatio = newPixelScale / pixelScale;
+        Body.bodies.forEach((body) => {
+            body.x *= scaleRatio;
+            body.y *= scaleRatio;
+            body.radius *= scaleRatio;
+        });
+        pixelScale = newPixelScale;
+    }
 });
 
 function updateBodies(timeStep) {
