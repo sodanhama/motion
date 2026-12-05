@@ -85,3 +85,7 @@ input {
 input:out-of-range {
     border-color: red;
 }
+
+input[type="color"] {
+    padding: 0;
+}
