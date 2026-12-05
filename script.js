@@ -174,17 +174,29 @@ addBodyButton.addEventListener('click', () => {
     const y = document.getElementById('y').value * pixelScale;
     const radius = document.getElementById('radius').value * pixelScale;
     const color = document.getElementById('color').value;
-    const velocity = { x: 0, y: 0 };
-    const acceleration = { x: 0, y: 0 };
+    const velocity = { 
+        x: parseFloat(document.getElementById('velocityX').value),
+        y: parseFloat(document.getElementById('velocityY').value)
+    };
+    const acceleration = { x: parseFloat(document.getElementById('accelerationX').value), y: parseFloat(document.getElementById('accelerationY').value) };
     const mass = document.getElementById('mass').value * 10e15;
 
     new Body(x, y, radius, color, velocity, acceleration, mass);
 
-    bodyList.innerHTML += `<li style="color: ${color};">Body at (${x / pixelScale}, ${y / pixelScale}) with radius ${radius / pixelScale} and mass ${mass.toExponential(2)}</li>`;
+    bodyList.innerHTML += `<li style="color: ${color};">Body at (${x / pixelScale}, ${y / pixelScale}) with radius ${radius / pixelScale}</li>`;
 });
 
 xInput.addEventListener('input', () => {
     if (xInput.value < xInput.min || xInput.value > xInput.max) {
+        addBodyButton.disabled = true;
+    }
+    else {
+        addBodyButton.disabled = false;
+    }
+});
+
+yInput.addEventListener('input', () => {
+    if (yInput.value < yInput.min || yInput.value > yInput.max) {
         addBodyButton.disabled = true;
     }
     else {

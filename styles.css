@@ -1,13 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Jersey+25&display=swap');
 
 body {
-    overflow: hidden;
     align-items: center;
     justify-content: center;
     background-color: #000;
     font-family: 'Jersey 25', sans-serif;
     color: #fff;
     text-align: center;
+    overflow-x: hidden;
 }
 
 #canvas {
@@ -30,21 +30,17 @@ body {
 }
 
 #control {
-    position: fixed;
     width: 100%;
     height: 100%;
     left: 0;
     top: 0;
-    z-index: 3;
     padding: 2rem;
     background-color: #171D1C;
     font-size: 2rem;
-    overflow-y: auto;
     text-align: left;
     display: flex;
     gap: 2rem;
 }
-
 
 button {
     background: none;
