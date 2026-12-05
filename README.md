@@ -7,7 +7,6 @@ Following SI units for calculation, relating CSS viewport pixels to meters.
 1 pixel = 1000 meters
 1 viewport second = 100 simulation seconds
 TO-DO:
-Ability to spawn bodies
 Want to add a function to add a nebula
 
 ## AI Usage

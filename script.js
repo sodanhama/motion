@@ -20,12 +20,15 @@ let simulationTimeStep = 0;
 
 const control = document.getElementById('control');
 const controlButton = document.getElementById('controlButton');
+const bodyForm = document.getElementById('bodyForm');
+const bodyList = document.getElementById('bodyList');
 
 const addBodyButton = document.getElementById('addBodyButton');
 
 controlButton.addEventListener('click', () => {
-   simulationTimeStep = 1000;
+   simulationTimeStep = 100;
    control.style.setProperty('display', 'none');
+   canvas.style.setProperty('display', 'block');
 });
 
 
@@ -153,19 +156,19 @@ class Body {
     }
 }
 
-new Body(-100000, 0, 10000, 'white', { x: 0, y: 0 }, { x: 0, y: 0}, 5e16);
-new Body(0, 7000, 10000, 'gray', { x: 0, y: 0 }, { x: 0, y: 0}, 6e16);
-
 addBodyButton.addEventListener('click', () => {
-    const x = Math.random() * 200000 - 100000;
-    const y = Math.random() * 200000 - 100000;
-    const radius = Math.random() * 5000 + 5000;
-    const color = `hsl(${Math.random() * 360}, 100%, 50%)`;
+    const x = document.getElementById('x').value * pixelScale;
+    const y = document.getElementById('y').value * pixelScale;
+    const radius = document.getElementById('radius').value * pixelScale;
+    const color = document.getElementById('color').value;
     const velocity = { x: 0, y: 0 };
     const acceleration = { x: 0, y: 0 };
-    const mass = Math.random() * 1e16 + 1e16;
+    const mass = document.getElementById('mass').value * 10e15;
 
     new Body(x, y, radius, color, velocity, acceleration, mass);
+
+    bodyList.innerHTML += `<li style="color: ${color};">Body at (${x / pixelScale}, ${y / pixelScale}) with radius ${radius / pixelScale} and mass ${mass.toExponential(2)}</li>`;
+
 });
 
 function updateBodies(timeStep) {
